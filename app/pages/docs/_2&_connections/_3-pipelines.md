@@ -24,6 +24,12 @@ Sequel.migration do
 end
 ```
 
+If your app already has a `queue` table, give pipelines another name. Set it before your migration runs and when your app boots:
+
+```ruby
+Rain::Pipelines.table = :pipeline_queue
+```
+
 Pipelines use the database you give [LowData](/docs/data).
 
 ## Defining pipelines
