@@ -45,6 +45,7 @@ class Layout < LowNode
               <ul>
                 <li><a href="/docs/getting-started"><i class="bi bi-book"></i>{"Docs"}</a></li>
                 <li><a href="/gems"><i class="bi bi-gem"></i>{"Gems"}</a></li>
+                <li><a href="/showcase"><i class="bi bi-images"></i>{"Showcase"}</a></li>
                 <li><a href="https://github.com/raindeer-rb/raindeer"><i class="bi bi-github"></i> {"Source"}</a></li>
               </ul>
             </nav>

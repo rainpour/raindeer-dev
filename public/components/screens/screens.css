@@ -1,0 +1,87 @@
+/* Screenshots of a site chosen by tabs above them. */
+.showcase {
+  margin: 2rem auto 3rem;
+
+  h2, .lead {
+    text-align: center;
+  }
+
+  h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .lead {
+    color: var(--rd-muted);
+  }
+}
+
+.screen-tabs {
+  margin-top: 1.5rem;
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+
+    button {
+      width: auto;
+      margin: 0;
+      padding: 0.4rem 1rem;
+      border: 1px solid var(--rd-border);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--rd-muted);
+      font-size: 0.9rem;
+
+      &[aria-selected='true'] {
+        border-color: #4a8cff;
+        background: rgb(74 140 255 / 15%);
+        color: #e6e8ef;
+      }
+    }
+  }
+
+  /* Once a tab is chosen the screens stack in one place and hidden ones stay laid out so their lazy images load together. */
+  &:has(.screen[hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .screen {
+    grid-area: 2 / 1;
+    margin: 0;
+
+    &[hidden] {
+      display: block;
+      visibility: hidden;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      max-width: 1000px;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+    }
+
+    figcaption {
+      margin-top: 0.75rem;
+      color: var(--rd-muted);
+      font-size: 0.9rem;
+      text-align: center;
+
+      code {
+        padding: 0.1rem 0.35rem;
+        border-radius: 4px;
+        background: var(--rd-surface);
+        color: #e6e8ef;
+        font-size: 0.85rem;
+      }
+    }
+  }
+}
