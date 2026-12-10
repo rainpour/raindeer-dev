@@ -95,11 +95,11 @@ trigger key: OtherPublisher, action: :my_action
 trigger key: OtherPublisher, action: :my_action
 ```
 
-### Action Accepting [UNRELEASED]
+### Action Accepting
 
 In this example we're observing the route for all types of HTTP requests, but only accepting the `QUERY` HTTP verb as our action/method:
 ```ruby
-observe Route['/:question'] => :query
+observe '/:question' => :query
 ```
 
 ### Action Forwarding [CANDIDATE]

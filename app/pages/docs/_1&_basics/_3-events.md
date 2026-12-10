@@ -33,7 +33,7 @@ class MyNode < LowNode
 end
 ```
 
-### `on` syntax [UNRELEASED]
+### `on` syntax
 
 Better distinguish event handlers from regular methods in a class with:
 
@@ -54,7 +54,7 @@ end
 - Class level scope
 - Returns a value
 - Not for returning RBX (yet)
-- More performant (needs benchmarking)
+- Faster than `observe` as no node is made (roughly 2x faster)
 
 **See also:** [Observers](/docs/observers)
 
