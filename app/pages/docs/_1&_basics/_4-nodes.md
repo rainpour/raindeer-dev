@@ -255,6 +255,8 @@ Expire a cookie with `max_age: 0`, and add any other header with `add_header('ca
 
 Nodes are designed for intercepting the request-response layer and then handing off control to your domain-specific models, presenters and business logic.
 
+Keep nodes thin. Put logic in plain Ruby classes, and connect them with [events](/docs/events).
+
 > [!TIP]
 > **When to use a node?** If you're dealing with a route or responding with HTML then use a node. If not then you don't have to use one.
 
