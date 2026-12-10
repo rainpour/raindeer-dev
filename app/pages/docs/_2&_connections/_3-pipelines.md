@@ -1,5 +1,5 @@
 ---
-title: Pipelines [UNRELEASED]
+title: Pipelines
 published: true
 menu: Pipelines
 ---
