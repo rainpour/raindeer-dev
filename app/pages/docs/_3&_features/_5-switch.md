@@ -1,5 +1,5 @@
 ---
-title: Dumb Dead Man's Switch [CONCEPT STAGE]
+title: Dumb Dead Man's Switch [UNRELEASED]
 menu: Dead Man's Switch
 published: true
 ---
@@ -19,127 +19,122 @@ published: true
 - 🍯 *Stable* - Static sites have less moving parts and less to go wrong
 - 👤 *Personal* - Use the same static site for your personal website and dead man's switch
 
-**Requirements:**
-- Repository must be private
-- Server must not list directories (most don't)
-
 ## How it works
 
-You define a period of time that you can be inactive for. If you build your static site again within this time period then your secret files are hidden. If you don't rebuild your site in that period of time then a person with the secret link can now view those files.
+You choose a period you can be inactive for, like a month. Each time you build your site within that period your secrets stay hidden. If you stop building then the person with the secret link will find them after the period is up.
 
-Secrecy is achieved by leading the person with the secret link on a wild goose chase through thousands of random files, with the final file revealing the data. These files take an entire month (configurable) to traverse, and if the site is rebuilt before the month is out then the final file will no longer be accessible.
+Secrecy is achieved by leading the person with the secret link on a wild goose chase through thousands of random files, with the final file revealing the data. Each file holds a puzzle that takes a fast computer 10 minutes of hashing to solve, and solving it gives the name of the next file. A month is 4,320 files.
 
-The secret link can be random or a human-readable path for a trusted person that doesn't change. When you visit this link you will see a webpage with a loading bar that will process the random files over the defined period of time.
+Building the site again replaces every file with a new chain. Anyone part way through the old chain finds the next file gone and has to start again from the beginning, so they can only finish if you stop building for the whole period.
 
 > [!NOTE]
-> Secret files must be loaded sequentially, as you don't know their file names and one leads to the other. Server farms can speed up this process but they can be [mitigated](#attack-mitigation).
+> The files must be followed one after another, as each file's name comes from solving the one before it. Server farms can't speed this up, because no amount of computers can work on the next step before the last one is solved.
 
-## Basic Setup
+**What's published:**
+- The secret link's page and its first puzzle
+- The chain of files, each holding the next puzzle
+- The secrets, encrypted with a key that only the end of the chain gives
 
-✅ **Advantages:**
-- Peace of mind that everything is working while you're around
+## Setup
 
-❌ **Disadvantages:**
-- Email can only be sent at the start of the inactivity period
-- The "find time" is always equal to the inactivity period
-
-In the basic setup you just click a build button or push a commit. Because there's no cron/jobs/workers requirement you can deploy to any server easily.
-
-An email can be sent each time you build/delay your dead man's switch, notifying a trusted person(s) of the secret link. This email is optional... you could also put the link on a piece of paper.
-
-The benefit of this setup is that there is need for CI or recurring periodical jobs, but the downside is that you can't send emails before the inactivity period is close to expiring or expires.
-
-## Advanced Setup
-
-✅ **Advantages:**
-- Send emails whenever you want
-- Reduce the "find time" by rebuilding more frequently
-
-❌ **Disadvantages:**
-- More moving parts, more to go wrong
-- More setup time
-
-Run daily jobs to keep your site up to date with exactly how long you've been inactive for. This reduces the "find time" of the secret links by generating less secret files for the trusted person to traverse through. It also allows you to send more meaningful emails; like "inactivity period about to be reached". These automatic daily rebuilds are different to the manual "I'm alive!" delay/build central to the concept of a Dead Man's Switch.
-
-## Emails
-
-Technically an email can be sent from your computer when you build the Dumb Dead Man's Switch, but you may want to use an email service for increased deliverability.
-
-## Deployment
-
-You can deploy static files to a custom server or a service like Cloudflare Pages. The destination environment will determine how many random secret files can be generated. For example, Cloudflare has a limit of 20,000 files per repo on their free plan, so we will export 15,000 files to this environment.
-
-## Attack Mitigation
-
-The Dumb Dead Man's Switch works on an assumption that only so many requests can be made to a server over a prolonged period of time; say 1 request from 1 IP address every 1 second. This assumption can be thwarted by server farms, so you may want to add additional protection. Simply configuring your secret files to take 1 second to download is enough to stop bad actors. Now whoever gets the secret link first will be the first one to reveal it's yummy gooey innards.
-
-### Cloudflare
-
-> [!WARNING]
-> The CEO of Cloudflare, Matthew Prince, [funds transphobic projects](https://brennan.day/normalized-fascism-in-open-source-12-million-given-to-dhh/).
-
-Add a Cloudflare Pages Function:
-
-```js
-// Place this code in "/functions/files/_middleware.js" (repo top level).
-export async function onRequest(context) {
-  const start = Date.now();
-  const response = await context.next();
-  const remaining = 1000 - (Date.now() - start);
-
-  if (remaining > 0) {
-    await new Promise((r) => setTimeout(r, remaining));
-  }
-
-  return response;
-}
+**1. Add your secrets** to a `switch` folder next to `app`. Any files work, like letters, passwords or photos:
+```
+switch/
+  letter.md
+  keys/backup.txt
 ```
 
-This limits requests to 100K a day (free plan), or roughly 3 hours worth of making very fast requests (10ms * 60s * 60m * 3 = 108K requests).
-
-## Architecture
-
-Each file name looks like this:
-```
-abc1234
+**2. Fill the pool with puzzles.** Puzzles take days to make, so `rain switch fill` makes them ahead of time in the background:
+```bash
+rain switch fill --count 3
 ```
 
-Each file has the contents:
-```
-def5679
-```
+It uses every core and saves each finished step, so you can stop it and run it again to carry on. Make puzzles for another period with `--period 2w`.
 
-With this simple structure we can create a chain, where each file links to the next.
-
-### File Limit
-
-When there is a limit to how many files can be exported, each file will contain multiple hashes that all link to other files. The number of hashes per file must be less than the number of files, so that each file never links to itself. Each line will look like:
-```
-abc1234 1
-```
-
-...where `1` is the line number in the corresponding secret file to get the next hash from.
-
-## Multiple Secrets
-
-Multiple secrets could be shared with multiple emails/URLs, but this will increase the amount of secret files needed to be generated. A more "public key/private key" approach could be used to bring this number down but I'm not smart enough to achieve it yet currently.
-
-## Configuration
-
-### Global Config
-
-- **file_limit** - Defaults to 15,000
-- **file_delay** - If you set your server up to delay files by 2 seconds, 5 seconds etc... you can decrease the amount of files generated
-
-### Per Secret Config
-
-- **start_path** - Replace the default random path with a human-readable path that your trusted person can just go to any time.
-
-## Building
-
-To export `app/switch` to a static site run:
+**3. Build your switch** each time you check in. This is instant:
 ```bash
 rain switch build
 ```
 
-This exports secret files to `/public/secrets`. Each file name is so random that it would be near dang difficult to find the file by URL without knowing its name.
+It takes a puzzle from the pool, locks your secrets behind it and writes the files to `public/switch`. The puzzle's keys are then deleted. Deploy your site as usual.
+
+It also writes the time each step opens to `config/switch-gate.json` for the [time gate](#time-gate).
+
+**4. Share the link** printed by the build, like `/switch/4f9c1e….html`, with your trusted person.
+
+## Configuration
+
+Set the switch's options in `config/config.yaml`:
+```yaml
+switch:
+  period: 2w
+  path: for-alex
+  host: cloudflare
+```
+
+- **period** - How long you can be inactive for, like `1mo`, `2w`, `10d` or `12h`. A month by default. A build only uses a puzzle made for its period.
+- **path** - A human-readable link like `/switch/for-alex.html` that stays the same between builds. Without it each build makes a new random link.
+- **host** - Where the [time gate](#time-gate) runs. `raindeer` by default, or `cloudflare` for a static site on Cloudflare Pages.
+
+The `--period`, `--path` and `--host` flags override the config.
+
+## Puzzle Pool
+
+Puzzles are kept in `~/.raindeer/switch/pool` on your computer. Each puzzle holds the keys to the secrets it will lock, so it never goes in your repo or CI. A puzzle's clock only starts when it's published, so puzzles in the pool never expire.
+
+Making a puzzle takes as much hashing as solving it, spread across every core. On a current Mac a month-long puzzle takes about 1 to 5 days depending on its cores. Building monthly uses one puzzle a month, so a few days of background filling every few months keeps the pool topped up. The build warns you how many puzzles are left.
+
+## Solving
+
+The trusted person opens the link and their browser follows the chain with a progress bar. Progress is saved in their browser so they can close the page and come back.
+
+The puzzle runs on the browser's built-in cryptography at about the speed of native code. On a fast computer a month-long switch takes about a month in Chrome or Safari and about 2.5 months in Firefox.
+
+The page only makes progress while it's open and visible. It keeps the computer awake while it's showing. Safari can pause it in a background tab.
+
+It can also be solved without a browser by Raindeer on a computer with a C compiler:
+```bash
+rain switch solve https://example.com/switch/for-alex.html
+```
+The secrets are written to a `switch-secrets` folder. Progress is saved so it can stop and carry on.
+
+## Time Gate
+
+The puzzles are timed against the fastest computer you can buy, but faster hardware could still solve them early. The time gate stops that by refusing to serve each step until the fastest computer could have reached it. Step 100 opens 100 steps of time after the build, so the last step opens when the period is up however fast the solver is.
+
+A step asked for too early is answered with a `429` and how long to wait. The browser and `rain switch solve` wait and carry on.
+
+**Raindeer server:** The gate is built in. It reads `config/switch-gate.json` so deploy the `config` folder with the site.
+
+**Cloudflare Pages:** Set `host: cloudflare` and the build also writes the gate as a Pages Function to `functions/switch/steps/[name].js`. Deploy the `functions` folder at the root of your Pages project next to the build output. Build and deploy the function each time with the switch, as it holds the new opening times.
+
+> [!WARNING]
+> A plain static host without functions can't refuse a file, so there the switch relies on the puzzles alone.
+
+## Security
+
+**Requirements:**
+- `public/switch` must not be in a public repo. Keep the repo private, or deploy without committing it.
+- The server must not list directories (most don't)
+- `config/switch-gate.json` and the Cloudflare function list every step's name, so they're as private as `public/switch`
+
+**What it protects against:**
+- **The person with the link** can't find the secrets before the period is up. Every build resets their progress. The time gate holds them to the period even with faster hardware.
+- **Your host, repo or CI** only sees encrypted files. Someone who copies every file still needs a month of computing to unlock them, but a build can't reset a copy they already have.
+
+**What it doesn't protect against:**
+- **Custom hardware on a copy.** The time gate only guards the link. Someone who copies every file skips it, and with custom chips could solve the puzzles many times faster than the fastest computers you can buy.
+- **Breaking PBKDF2.** The puzzle relies on PBKDF2 with SHA-256 having no shortcut. Unlike prime number cryptography it isn't weakened by quantum computers in a meaningful way.
+
+## Architecture
+
+Each step's start is 32 random bytes. Running the start through PBKDF2 with SHA-256 for 10 minutes of the fastest core's time gives the step's end. PBKDF2 hashes again and again with each round depending on the last, and browsers run it natively. It runs in chunks of a million iterations so progress can be saved. The end then gives:
+- **The next file's name** from a hash of the end
+- **The next step's start** which is stored in that file masked with another hash of the end
+- **The key to the secrets** in the last file, which are encrypted with AES-256-GCM
+
+The pool can make every step at once because it chooses all the starts up front. Solving can only make one step at a time because each start is hidden until the step before it is solved.
+
+## Multiple Secrets
+
+Every file in `switch` is locked behind the same chain and revealed together. Different secrets for different people would need a switch each, which isn't supported yet.
