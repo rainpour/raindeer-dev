@@ -1,5 +1,5 @@
 ---
-title: Dumb Dead Man's Switch [UNRELEASED]
+title: Dumb Dead Man's Switch
 menu: Dead Man's Switch
 published: true
 ---
