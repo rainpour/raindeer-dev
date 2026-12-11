@@ -70,13 +70,27 @@ switch:
   period: 2w
   path: for-alex
   host: cloudflare
+  iterations_per_second: 10000000
 ```
 
 - **period** - How long you can be inactive for, like `1mo`, `2w`, `10d` or `12h`. A month by default. A build only uses a puzzle made for its period.
 - **path** - A human-readable link like `/switch/for-alex.html` that stays the same between builds. Without it each build makes a new random link.
 - **host** - Where the [time gate](#time-gate) runs. `raindeer` by default, or `cloudflare` for a static site on Cloudflare Pages.
 
+- **iterations_per_second** - How many PBKDF2 iterations a second the fastest computer you can buy runs on one core. 10 million by default. See [calibration](#calibration).
+
 The `--period`, `--path` and `--host` flags override the config.
+
+### Calibration
+
+Puzzles are timed against the fastest computer you can buy, and computers get faster. Keep your switch calibrated by measuring the fastest computer you can get to:
+```bash
+rain switch speed
+```
+
+Then set `iterations_per_second` to the result, or a little higher for a margin. Browsers can run faster than `rain switch speed` as they use their own cryptography, so a browser on the same computer may be the better measure.
+
+Puzzles are made for one speed, so after changing it run `rain switch fill` again. The build says when the pool's puzzles were made for another speed.
 
 ## Puzzle Pool
 
